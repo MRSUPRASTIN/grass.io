@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grass — Earn Passive Income from Your Unused Bandwidth</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+--grass:#00ff88;--grass-dim:#00cc6a;--grass-glow:rgba(0,255,136,.15);
+--bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;
+--text:#e0e0e0;--text-dim:#888;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden}
+body[dir="rtl"]{direction:rtl;text-align:right}
+body[dir="rtl"] .section-label::before{display:none}
+body[dir="rtl"] .section-label::after{content:'';width:24px;height:1px;background:var(--grass)}
+::selection{background:var(--grass);color:#000}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--grass-dim);border-radius:3px}
+
+/* === PRELOADER === */
+#preloader{position:fixed;inset:0;z-index:10000;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;transition:opacity .6s,visibility .6s}
+#preloader.hide{opacity:0;visibility:hidden}
+.loader-ring{width:60px;height:60px;border:3px solid transparent;border-top-color:var(--grass);border-radius:50%;animation:spin .8s linear infinite}
+.loader-ring:nth-child(2){width:44px;height:44px;border-top-color:var(--grass-dim);animation-direction:reverse;animation-duration:.6s;position:absolute}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader-text{font-family:'Space Grotesk',sans-serif;font-size:14px;letter-spacing:4px;text-transform:uppercase;color:var(--grass);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* === NAV === */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:20px 48px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);background:rgba(10,10,10,.7);border-bottom:1px solid rgba(0,255,136,.08);transition:all .4s}
+nav.scrolled{padding:14px 48px;background:rgba(10,10,10,.92)}
+.logo{font-family:'Space Grotesk',sans-serif;font-size:24px;font-weight:700;color:#fff;display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo svg{width:32px;height:32px}
+.logo span{background:linear-gradient(135deg,var(--grass),#00ff88);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-right{display:flex;align-items:center;gap:16px}
+.nav-links{display:flex;gap:36px;align-items:center}
+.nav-links a{color:var(--text-dim);text-decoration:none;font-size:14px;font-weight:500;letter-spacing:.5px;transition:color .3s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;width:0;height:2px;background:var(--grass);transition:width .3s}
+.nav-links a:hover{color:#fff}
+.nav-links a:hover::after{width:100%}
+.nav-cta{padding:10px 28px;background:var(--grass);color:#000;font-weight:700;font-size:13px;border:none;border-radius:8px;cursor:pointer;text-decoration:none;transition:all .3s;letter-spacing:.5px;text-transform:uppercase}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,255,136,.4)}
+
+/* === LANG SWITCHER === */
+.lang-switcher{position:relative}
+.lang-btn{display:flex;align-items:center;gap:6px;padding:8px 14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:8px;color:#fff;font-size:13px;font-weight:600;cursor:pointer;transition:all .3s;font-family:'Inter',sans-serif}
+.lang-btn:hover{border-color:var(--grass);background:rgba(0,255,136,.08)}
+.lang-btn .flag{font-size:16px}
+.lang-btn .arrow{font-size:10px;transition:transform .3s}
+.lang-switcher.open .arrow{transform:rotate(180deg)}
+.lang-dropdown{position:absolute;top:calc(100% + 8px);right:0;background:rgba(20,20,20,.95);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:6px;min-width:160px;backdrop-filter:blur(20px);opacity:0;visibility:hidden;transform:translateY(-8px);transition:all .3s;z-index:100}
+body[dir="rtl"] .lang-dropdown{right:auto;left:0}
+.lang-switcher.open .lang-dropdown{opacity:1;visibility:visible;transform:translateY(0)}
+.lang-option{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;cursor:pointer;transition:all .2s;font-size:13px;color:var(--text-dim)}
+.lang-option:hover{background:rgba(0,255,136,.08);color:#fff}
+.lang-option.active{background:rgba(0,255,136,.12);color:var(--grass)}
+.lang-option .flag{font-size:18px}
+
+/* === MUSIC PLAYER === */
+.music-player{position:fixed;bottom:28px;right:28px;z-index:999;display:flex;align-items:center;gap:12px}
+body[dir="rtl"] .music-player{right:auto;left:28px}
+.music-toggle{width:52px;height:52px;border-radius:50%;background:rgba(20,20,20,.9);border:1px solid rgba(0,255,136,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .4s;backdrop-filter:blur(20px);position:relative;overflow:hidden}
+.music-toggle:hover{border-color:var(--grass);box-shadow:0 0 30px rgba(0,255,136,.2);transform:scale(1.08)}
+.music-toggle.playing{border-color:var(--grass);box-shadow:0 0 30px rgba(0,255,136,.3)}
+.music-toggle .bars{display:flex;align-items:flex-end;gap:3px;height:20px}
+.music-toggle .bar{width:3px;background:var(--grass);border-radius:2px;transition:height .15s}
+.music-toggle.playing .bar:nth-child(1){animation:bar1 .6s ease infinite}
+.music-toggle.playing .bar:nth-child(2){animation:bar2 .5s ease infinite}
+.music-toggle.playing .bar:nth-child(3){animation:bar3 .7s ease infinite}
+.music-toggle.playing .bar:nth-child(4){animation:bar1 .55s ease infinite}
+.music-toggle.playing .bar:nth-child(5){animation:bar2 .65s ease infinite}
+@keyframes bar1{0%,100%{height:6px}50%{height:18px}}
+@keyframes bar2{0%,100%{height:10px}50%{height:6px}}
+@keyframes bar3{0%,100%{height:4px}50%{height:16px}}
+.music-toggle .icon-play,.music-toggle .icon-pause{position:absolute;transition:opacity .3s}
+.music-toggle .icon-pause{opacity:0}
+.music-toggle.playing .icon-play{opacity:0}
+.music-toggle.playing .icon-pause{opacity:1}
+.music-info{background:rgba(20,20,20,.9);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 16px;backdrop-filter:blur(20px);opacity:0;transform:translateX(10px);transition:all .4s;pointer-events:none;white-space:nowrap}
+body[dir="rtl"] .music-info{transform:translateX(-10px)}
+.music-player.show-info .music-info{opacity:1;transform:translateX(0);pointer-events:auto}
+.music-info .mi-title{font-size:12px;font-weight:600;color:#fff}
+.music-info .mi-artist{font-size:11px;color:var(--text-dim)}
+.music-progress{position:absolute;bottom:0;left:0;height:2px;background:var(--grass);border-radius:0 0 50% 50%;transition:width .3s}
+
+/* === HERO === */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:120px 48px 80px}
+.hero-bg{position:absolute;inset:0;overflow:hidden}
+.hero-bg canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero-gradient{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(0,255,136,.08),transparent 70%),radial-gradient(ellipse 60% 40% at 20% 80%,rgba(0,255,136,.04),transparent),radial-gradient(ellipse 60% 40% at 80% 20%,rgba(0,200,100,.04),transparent)}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:900px}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border:1px solid rgba(0,255,136,.2);border-radius:100px;font-size:12px;font-weight:600;color:var(--grass);letter-spacing:2px;text-transform:uppercase;margin-bottom:32px;background:rgba(0,255,136,.05);backdrop-filter:blur(10px);opacity:0;animation:fadeUp .8s ease forwards .3s}
+.hero-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--grass);animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(48px,8vw,96px);font-weight:900;line-height:1.05;margin-bottom:28px;opacity:0;animation:fadeUp .8s ease forwards .5s}
+.hero h1 .line{display:block}
+.hero h1 .green{background:linear-gradient(135deg,var(--grass),#00ffaa,var(--grass-dim));-webkit-background-clip:text;-webkit-text-fill-color:transparent;position:relative}
+.hero h1 .green::after{content:'';position:absolute;inset:-20px;background:radial-gradient(ellipse,rgba(0,255,136,.15),transparent 70%);pointer-events:none}
+.hero p{font-size:clamp(16px,2vw,20px);color:var(--text-dim);max-width:600px;margin:0 auto 48px;line-height:1.7;opacity:0;animation:fadeUp .8s ease forwards .7s}
+.hero-buttons{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;opacity:0;animation:fadeUp .8s ease forwards .9s}
+.btn-primary{display:inline-flex;align-items:center;gap:10px;padding:18px 40px;background:var(--grass);color:#000;font-weight:700;font-size:15px;border:none;border-radius:14px;cursor:pointer;text-decoration:none;transition:all .4s;position:relative;overflow:hidden}
+.btn-primary::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(255,255,255,.2),transparent);transform:translateX(-100%);transition:transform .6s}
+.btn-primary:hover::before{transform:translateX(100%)}
+.btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,255,136,.5)}
+.btn-secondary{display:inline-flex;align-items:center;gap:10px;padding:18px 40px;background:transparent;color:#fff;font-weight:600;font-size:15px;border:1px solid rgba(255,255,255,.15);border-radius:14px;cursor:pointer;text-decoration:none;transition:all .4s;backdrop-filter:blur(10px)}
+.btn-secondary:hover{border-color:var(--grass);color:var(--grass);transform:translateY(-3px);box-shadow:0 12px 40px rgba(0,255,136,.1)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+/* === FLOATING 3D CARDS === */
+.hero-visual{position:absolute;inset:0;pointer-events:none;perspective:1200px}
+.float-card{position:absolute;background:rgba(20,20,20,.6);border:1px solid rgba(0,255,136,.12);border-radius:16px;padding:20px 24px;backdrop-filter:blur(20px);animation:float 6s ease-in-out infinite;transform-style:preserve-3d}
+.float-card:nth-child(1){top:15%;left:5%;animation-delay:0s}
+.float-card:nth-child(2){top:25%;right:5%;animation-delay:1.5s}
+.float-card:nth-child(3){bottom:20%;left:8%;animation-delay:3s}
+.float-card:nth-child(4){bottom:15%;right:8%;animation-delay:4.5s}
+.float-card .fc-icon{font-size:28px;margin-bottom:8px}
+.float-card .fc-label{font-size:12px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase}
+.float-card .fc-value{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--grass)}
+@keyframes float{0%,100%{transform:translateY(0) rotateX(5deg) rotateY(-5deg)}50%{transform:translateY(-20px) rotateX(-5deg) rotateY(5deg)}}
+
+/* === STATS === */
+.stats{padding:80px 48px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;max-width:1200px;margin:0 auto;border-top:1px solid rgba(255,255,255,.05);border-bottom:1px solid rgba(255,255,255,.05)}
+.stat{text-align:center;padding:32px 16px}
+.stat .num{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,5vw,56px);font-weight:900;background:linear-gradient(135deg,var(--grass),#00ffaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.stat .label{font-size:14px;color:var(--text-dim);margin-top:8px;letter-spacing:1px;text-transform:uppercase}
+
+/* === SECTIONS === */
+section{padding:120px 48px;max-width:1200px;margin:0 auto}
+.section-label{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--grass);letter-spacing:3px;text-transform:uppercase;margin-bottom:16px}
+.section-label::before{content:'';width:24px;height:1px;background:var(--grass)}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(36px,5vw,56px);font-weight:800;line-height:1.15;margin-bottom:20px}
+.section-desc{font-size:18px;color:var(--text-dim);max-width:600px;line-height:1.7}
+
+/* === HOW IT WORKS === */
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:64px}
+.how-card{position:relative;padding:40px 32px;border-radius:20px;background:linear-gradient(135deg,rgba(20,20,20,.8),rgba(15,15,15,.9));border:1px solid rgba(255,255,255,.06);transition:all .5s;overflow:hidden;transform-style:preserve-3d;perspective:800px}
+.how-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--grass),transparent);opacity:0;transition:opacity .5s}
+.how-card:hover{border-color:rgba(0,255,136,.2);transform:translateY(-8px) rotateX(2deg);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 60px rgba(0,255,136,.05)}
+.how-card:hover::before{opacity:1}
+.how-num{font-family:'Space Grotesk',sans-serif;font-size:72px;font-weight:900;color:rgba(0,255,136,.08);position:absolute;top:16px;right:24px;line-height:1}
+.how-icon{width:56px;height:56px;border-radius:16px;background:rgba(0,255,136,.1);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:24px;border:1px solid rgba(0,255,136,.15)}
+.how-card h3{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:12px;color:#fff}
+.how-card p{font-size:15px;color:var(--text-dim);line-height:1.7}
+
+/* === FEATURES === */
+.features-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-top:64px}
+.feature-card{padding:40px;border-radius:20px;background:rgba(15,15,15,.8);border:1px solid rgba(255,255,255,.05);transition:all .5s;position:relative;overflow:hidden}
+.feature-card::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:conic-gradient(from 0deg,transparent,rgba(0,255,136,.03),transparent 30%);animation:rotate 8s linear infinite paused}
+.feature-card:hover::after{animation-play-state:running}
+.feature-card:hover{border-color:rgba(0,255,136,.15);transform:translateY(-4px)}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.feature-card .f-icon{font-size:32px;margin-bottom:20px}
+.feature-card h3{font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;margin-bottom:10px;color:#fff}
+.feature-card p{font-size:15px;color:var(--text-dim);line-height:1.7}
+
+/* === EARNINGS CALCULATOR === */
+.calc-section{text-align:center}
+.calc-box{margin-top:64px;padding:48px;border-radius:24px;background:linear-gradient(135deg,rgba(15,15,15,.9),rgba(20,20,20,.8));border:1px solid rgba(0,255,136,.1);max-width:700px;margin-left:auto;margin-right:auto;position:relative;overflow:hidden}
+.calc-box::before{content:'';position:absolute;top:-2px;left:-2px;right:-2px;bottom:-2px;background:linear-gradient(135deg,var(--grass),transparent,var(--grass));border-radius:25px;z-index:-1;opacity:.15}
+.calc-slider-wrap{margin:40px 0;text-align:left}
+.calc-slider-wrap label{font-size:14px;color:var(--text-dim);display:block;margin-bottom:12px;letter-spacing:1px;text-transform:uppercase}
+.calc-slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--bg3);outline:none}
+.calc-slider::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:var(--grass);cursor:pointer;box-shadow:0 0 20px rgba(0,255,136,.5)}
+.calc-result{margin-top:32px}
+.calc-result .amount{font-family:'Space Grotesk',sans-serif;font-size:clamp(48px,6vw,72px);font-weight:900;background:linear-gradient(135deg,var(--grass),#00ffaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.calc-result .per{font-size:16px;color:var(--text-dim);margin-top:8px}
+
+/* === TESTIMONIALS === */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:64px}
+.testi-card{padding:32px;border-radius:20px;background:rgba(15,15,15,.8);border:1px solid rgba(255,255,255,.05);transition:all .4s}
+.testi-card:hover{border-color:rgba(0,255,136,.15);transform:translateY(-4px)}
+.testi-stars{color:var(--grass);font-size:14px;letter-spacing:2px;margin-bottom:16px}
+.testi-text{font-size:15px;line-height:1.7;color:var(--text);margin-bottom:20px;font-style:italic}
+.testi-author{display:flex;align-items:center;gap:12px}
+.testi-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--grass),var(--grass-dim));display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:14px}
+.testi-name{font-size:14px;font-weight:600;color:#fff}
+.testi-role{font-size:12px;color:var(--text-dim)}
+
+/* === CTA === */
+.cta-section{text-align:center;padding:160px 48px;position:relative}
+.cta-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(0,255,136,.08),transparent 70%);pointer-events:none}
+.cta-section h2{font-family:'Space Grotesk',sans-serif;font-size:clamp(40px,6vw,72px);font-weight:900;margin-bottom:24px;position:relative}
+.cta-section p{font-size:18px;color:var(--text-dim);margin-bottom:48px;position:relative}
+
+/* === FOOTER === */
+footer{padding:60px 48px;border-top:1px solid rgba(255,255,255,.05);display:flex;align-items:center;justify-content:space-between;max-width:1200px;margin:0 auto}
+footer .f-logo{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:#fff}
+footer .f-links{display:flex;gap:24px}
+footer .f-links a{color:var(--text-dim);text-decoration:none;font-size:13px;transition:color .3s}
+footer .f-links a:hover{color:var(--grass)}
+footer .f-copy{font-size:13px;color:var(--text-dim)}
+
+/* === SCROLL REVEAL === */
+.reveal{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.16,1,.3,1)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+
+/* === GRID BG === */
+.grid-bg{position:fixed;inset:0;z-index:-1;background-image:
+linear-gradient(rgba(0,255,136,.03) 1px,transparent 1px),
+linear-gradient(90deg,rgba(0,255,136,.03) 1px,transparent 1px);
+background-size:60px 60px;
+animation:gridMove 20s linear infinite}
+@keyframes gridMove{to{background-position:60px 60px}}
+
+/* === GLOW ORB === */
+.glow-orb{position:fixed;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(0,255,136,.06),transparent 70%);pointer-events:none;z-index:-1;transition:transform .1s ease-out}
+
+/* === MOBILE === */
+@media(max-width:900px){
+nav{padding:16px 24px}
+.nav-links{display:none}
+.hero{padding:100px 24px 60px}
+section{padding:80px 24px}
+.stats{grid-template-columns:repeat(2,1fr);padding:40px 24px}
+.how-grid,.features-grid,.testi-grid{grid-template-columns:1fr}
+.float-card{display:none}
+footer{flex-direction:column;gap:20px;text-align:center}
+.music-player{bottom:16px;right:16px}
+body[dir="rtl"] .music-player{right:auto;left:16px}
+}
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="glow-orb" id="glowOrb"></div>
+
+<!-- PRELOADER -->
+<div id="preloader">
+<div class="loader-ring"></div>
+<div class="loader-ring"></div>
+<div class="loader-text" data-i18n="preloader">Initializing</div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+<a href="#" class="logo">
+<svg viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="14" stroke="#00ff88" stroke-width="2"/><path d="M10 16l4 4 8-8" stroke="#00ff88" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span>GRASS</span>
+</a>
+<div class="nav-right">
+<div class="nav-links">
+<a href="#how" data-i18n="nav_how">How It Works</a>
+<a href="#features" data-i18n="nav_features">Features</a>
+<a href="#earn" data-i18n="nav_earn">Earnings</a>
+<a href="#reviews" data-i18n="nav_reviews">Reviews</a>
+</div>
+
+<!-- LANG SWITCHER -->
+<div class="lang-switcher" id="langSwitcher">
+<button class="lang-btn" id="langBtn">
+<span class="flag" id="currentFlag">EN</span>
+<span class="arrow">&#9662;</span>
+</button>
+<div class="lang-dropdown" id="langDropdown">
+<div class="lang-option active" data-lang="en"><span class="flag">EN</span> English</div>
+<div class="lang-option" data-lang="ru"><span class="flag">RU</span> Русский</div>
+<div class="lang-option" data-lang="ar"><span class="flag">AR</span> العربية</div>
+<div class="lang-option" data-lang="ka"><span class="flag">KA</span> ქართული</div>
+</div>
+</div>
+
+<a href="https://app.grass.io/register?referralCode=cBsILuKpN9mDA4O" target="_blank" class="nav-cta" data-i18n="nav_cta">Get Started</a>
+</div>
+</nav>
+
+<!-- MUSIC PLAYER -->
+<div class="music-player" id="musicPlayer">
+<div class="music-info">
+<div class="mi-title">Boro Boro</div>
+<div class="mi-artist">Arash ft. Helena</div>
+</div>
+<div class="music-toggle" id="musicToggle">
+<div class="bars">
+<div class="bar" style="height:8px"></div>
+<div class="bar" style="height:14px"></div>
+<div class="bar" style="height:6px"></div>
+<div class="bar" style="height:16px"></div>
+<div class="bar" style="height:10px"></div>
+</div>
+<svg class="icon-play" width="20" height="20" viewBox="0 0 24 24" fill="#00ff88"><polygon points="5,3 19,12 5,21"/></svg>
+<svg class="icon-pause" width="20" height="20" viewBox="0 0 24 24" fill="#00ff88"><rect x="5" y="3" width="4" height="18"/><rect x="15" y="3" width="4" height="18"/></svg>
+<div class="music-progress" id="musicProgress"></div>
+</div>
+</div>
+<audio id="bgMusic" loop preload="auto">
+<source src="borero.mp3" type="audio/mpeg">
+<source src="borero.ogg" type="audio/ogg">
+</audio>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+<div class="hero-bg"><canvas id="heroCanvas"></canvas></div>
+<div class="hero-gradient"></div>
+
+<div class="hero-visual">
+<div class="float-card">
+<div class="fc-icon">&#9889;</div>
+<div class="fc-label" data-i18n="fc_bandwidth">Bandwidth</div>
+<div class="fc-value">+2.4 GB</div>
+</div>
+<div class="float-card">
+<div class="fc-icon">&#128176;</div>
+<div class="fc-label" data-i18n="fc_earned">Earned Today</div>
+<div class="fc-value">$0.47</div>
+</div>
+<div class="float-card">
+<div class="fc-icon">&#127793;</div>
+<div class="fc-label" data-i18n="fc_network">Network</div>
+<div class="fc-value">30M+</div>
+</div>
+<div class="float-card">
+<div class="fc-icon">&#128640;</div>
+<div class="fc-label" data-i18n="fc_growth">Growth</div>
+<div class="fc-value">+340%</div>
+</div>
+</div>
+
+<div class="hero-content">
+<div class="hero-badge"><span class="dot"></span> <span data-i18n="hero_badge">Live on Mainnet</span></div>
+<h1>
+<span class="line" data-i18n="hero_h1_1">Earn Passive</span>
+<span class="line"><span class="green" data-i18n="hero_h1_2">Income</span> <span data-i18n="hero_h1_3">From</span></span>
+<span class="line" data-i18n="hero_h1_4">Your Bandwidth</span>
+</h1>
+<p data-i18n="hero_p">Turn your unused internet bandwidth into real earnings. Grass decentralizes web data collection and pays you for contributing your idle connection.</p>
+<div class="hero-buttons">
+<a href="https://app.grass.io/register?referralCode=cBsILuKpN9mDA4O" target="_blank" class="btn-primary">
+<span data-i18n="hero_btn_start">Start Earning Free</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+</a>
+<a href="#how" class="btn-secondary">
+<span data-i18n="hero_btn_learn">Learn More</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+</a>
+</div>
+</div>
+</section>
+
+<!-- STATS -->
+<div class="stats">
+<div class="stat reveal"><div class="num" data-target="30" data-suffix="M+">0</div><div class="label" data-i18n="stat_users">Active Users</div></div>
+<div class="stat reveal reveal-delay-1"><div class="num" data-target="100" data-suffix="M+">0</div><div class="label" data-i18n="stat_gb">GB Collected</div></div>
+<div class="stat reveal reveal-delay-2"><div class="num" data-target="190" data-suffix="+">0</div><div class="label" data-i18n="stat_countries">Countries</div></div>
+<div class="stat reveal reveal-delay-3"><div class="num" data-target="0" data-prefix="$" data-decimal="true">0</div><div class="label" data-i18n="stat_payout">Minimum Payout</div></div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+<div class="section-label reveal" data-i18n="how_label">How It Works</div>
+<div class="section-title reveal"><span data-i18n="how_title_1">Three steps to start</span><br><span style="color:var(--grass)" data-i18n="how_title_2">earning today</span></div>
+<div class="section-desc reveal" data-i18n="how_desc">No technical knowledge required. Start earning in under 2 minutes.</div>
+<div class="how-grid">
+<div class="how-card reveal">
+<div class="how-num">01</div>
+<div class="how-icon">&#128274;</div>
+<h3 data-i18n="how_h1">Create Account</h3>
+<p data-i18n="how_p1">Sign up for free in seconds. No credit card, no deposits. Just your email and a secure password to get started.</p>
+</div>
+<div class="how-card reveal reveal-delay-1">
+<div class="how-num">02</div>
+<div class="how-icon">&#128225;</div>
+<h3 data-i18n="how_h2">Install Extension</h3>
+<p data-i18n="how_p2">Add the Grass browser extension or desktop app. It runs silently in the background without slowing your connection.</p>
+</div>
+<div class="how-card reveal reveal-delay-2">
+<div class="how-num">03</div>
+<div class="how-icon">&#128176;</div>
+<h3 data-i18n="how_h3">Earn Rewards</h3>
+<p data-i18n="how_p3">Your unused bandwidth is shared securely. You earn Grass points automatically, redeemable for real rewards and tokens.</p>
+</div>
+</div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+<div class="section-label reveal" data-i18n="feat_label">Features</div>
+<div class="section-title reveal"><span data-i18n="feat_title_1">Why Grass is the</span><br><span style="color:var(--grass)" data-i18n="feat_title_2">future of earning</span></div>
+<div class="section-desc reveal" data-i18n="feat_desc">Built for scale, security, and simplicity.</div>
+<div class="features-grid">
+<div class="feature-card reveal">
+<div class="f-icon">&#128737;</div>
+<h3 data-i18n="feat_h1">Bank-Grade Security</h3>
+<p data-i18n="feat_p1">Zero access to your browsing data. End-to-end encryption on all bandwidth transfers. Your privacy is non-negotiable.</p>
+</div>
+<div class="feature-card reveal reveal-delay-1">
+<div class="f-icon">&#9889;</div>
+<h3 data-i18n="feat_h2">Zero Performance Impact</h3>
+<p data-i18n="feat_p2">Runs on idle bandwidth only. No slowdowns, no throttling. Your browsing experience stays exactly the same.</p>
+</div>
+<div class="feature-card reveal reveal-delay-2">
+<div class="f-icon">&#127760;</div>
+<h3 data-i18n="feat_h3">Global Network</h3>
+<p data-i18n="feat_p3">Join 30M+ users across 190+ countries. The more users, the stronger the network, the higher the rewards.</p>
+</div>
+<div class="feature-card reveal reveal-delay-3">
+<div class="f-icon">&#128176;</div>
+<h3 data-i18n="feat_h4">Real Earnings</h3>
+<p data-i18n="feat_p4">Earn Grass points that convert to tokens. Daily rewards, referral bonuses, and staking multipliers for loyal users.</p>
+</div>
+</div>
+</section>
+
+<!-- EARNINGS CALCULATOR -->
+<section id="earn" class="calc-section">
+<div class="section-label reveal" data-i18n="calc_label">Earnings Calculator</div>
+<div class="section-title reveal"><span data-i18n="calc_title_1">Estimate your</span><br><span style="color:var(--grass)" data-i18n="calc_title_2">daily earnings</span></div>
+<div class="section-desc reveal" style="margin:0 auto" data-i18n="calc_desc">See how much you could earn based on your uptime.</div>
+<div class="calc-box reveal">
+<div class="calc-slider-wrap">
+<label data-i18n="calc_slider1">Hours per day online</label>
+<input type="range" class="calc-slider" id="calcSlider" min="1" max="24" value="12">
+</div>
+<div class="calc-slider-wrap">
+<label data-i18n="calc_slider2">Number of devices</label>
+<input type="range" class="calc-slider" id="calcSlider2" min="1" max="10" value="1">
+</div>
+<div class="calc-result">
+<div class="amount" id="calcAmount">$0.00</div>
+<div class="per" data-i18n="calc_per">estimated per day</div>
+</div>
+</div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="reviews">
+<div class="section-label reveal" data-i18n="testi_label">Testimonials</div>
+<div class="section-title reveal"><span data-i18n="testi_title_1">Loved by</span> <span style="color:var(--grass)" data-i18n="testi_title_2">millions</span></div>
+<div class="section-desc reveal" data-i18n="testi_desc">Real users, real earnings, real results.</div>
+<div class="testi-grid">
+<div class="testi-card reveal">
+<div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+<div class="testi-text" data-i18n="testi_t1">"I was skeptical at first, but Grass has been earning me passive income for 6 months now. It literally runs in the background and I forget it's there until I see my rewards."</div>
+<div class="testi-author">
+<div class="testi-avatar">AK</div>
+<div><div class="testi-name">Alex K.</div><div class="testi-role" data-i18n="testi_r1">Beta Tester</div></div>
+</div>
+</div>
+<div class="testi-card reveal reveal-delay-1">
+<div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+<div class="testi-text" data-i18n="testi_t2">"Zero impact on my browsing. I run it on 4 devices at home and the rewards add up nicely. Referral program is the cherry on top."</div>
+<div class="testi-author">
+<div class="testi-avatar">MJ</div>
+<div><div class="testi-name">Maria J.</div><div class="testi-role" data-i18n="testi_r2">Power User</div></div>
+</div>
+</div>
+<div class="testi-card reveal reveal-delay-2">
+<div class="testi-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+<div class="testi-text" data-i18n="testi_t3">"Finally a crypto project that actually delivers value. Grass is building real infrastructure and paying users fairly for their contribution."</div>
+<div class="testi-author">
+<div class="testi-avatar">TW</div>
+<div><div class="testi-name">Tyler W.</div><div class="testi-role" data-i18n="testi_r3">DeFi Enthusiast</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+<div class="cta-glow"></div>
+<div class="section-label reveal" data-i18n="cta_label">Ready?</div>
+<h2 class="reveal"><span data-i18n="cta_h2_1">Start earning</span><br><span style="color:var(--grass)" data-i18n="cta_h2_2">passive income</span><br><span data-i18n="cta_h2_3">right now</span></h2>
+<p class="reveal" data-i18n="cta_p">Join 30M+ users. Free to start. No hidden fees.</p>
+<div class="hero-buttons reveal">
+<a href="https://app.grass.io/register?referralCode=cBsILuKpN9mDA4O" target="_blank" class="btn-primary">
+<span data-i18n="cta_btn">Join Grass Free</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+</a>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+<div class="f-logo">&#127793; Grass</div>
+<div class="f-links">
+<a href="https://app.grass.io/register?referralCode=cBsILuKpN9mDA4O" target="_blank" data-i18n="foot_signup">Sign Up</a>
+<a href="https://www.grass.io" target="_blank" data-i18n="foot_official">Official Site</a>
+<a href="#" data-i18n="foot_privacy">Privacy</a>
+<a href="#" data-i18n="foot_terms">Terms</a>
+</div>
+<div class="f-copy">&copy; 2025 Grass. <span data-i18n="foot_rights">All rights reserved.</span></div>
+</footer>
+
+<script>
+// ==================== TRANSLATIONS ====================
+const translations={
+en:{
+preloader:"Initializing",
+nav_how:"How It Works",nav_features:"Features",nav_earn:"Earnings",nav_reviews:"Reviews",nav_cta:"Get Started",
+fc_bandwidth:"Bandwidth",fc_earned:"Earned Today",fc_network:"Network",fc_growth:"Growth",
+hero_badge:"Live on Mainnet",hero_h1_1:"Earn Passive",hero_h1_2:"Income",hero_h1_3:"From",hero_h1_4:"Your Bandwidth",
+hero_p:"Turn your unused internet bandwidth into real earnings. Grass decentralizes web data collection and pays you for contributing your idle connection.",
+hero_btn_start:"Start Earning Free",hero_btn_learn:"Learn More",
+stat_users:"Active Users",stat_gb:"GB Collected",stat_countries:"Countries",stat_payout:"Minimum Payout",
+how_label:"How It Works",how_title_1:"Three steps to start",how_title_2:"earning today",how_desc:"No technical knowledge required. Start earning in under 2 minutes.",
+how_h1:"Create Account",how_p1:"Sign up for free in seconds. No credit card, no deposits. Just your email and a secure password to get started.",
+how_h2:"Install Extension",how_p2:"Add the Grass browser extension or desktop app. It runs silently in the background without slowing your connection.",
+how_h3:"Earn Rewards",how_p3:"Your unused bandwidth is shared securely. You earn Grass points automatically, redeemable for real rewards and tokens.",
+feat_label:"Features",feat_title_1:"Why Grass is the",feat_title_2:"future of earning",feat_desc:"Built for scale, security, and simplicity.",
+feat_h1:"Bank-Grade Security",feat_p1:"Zero access to your browsing data. End-to-end encryption on all bandwidth transfers. Your privacy is non-negotiable.",
+feat_h2:"Zero Performance Impact",feat_p2:"Runs on idle bandwidth only. No slowdowns, no throttling. Your browsing experience stays exactly the same.",
+feat_h3:"Global Network",feat_p3:"Join 30M+ users across 190+ countries. The more users, the stronger the network, the higher the rewards.",
+feat_h4:"Real Earnings",feat_p4:"Earn Grass points that convert to tokens. Daily rewards, referral bonuses, and staking multipliers for loyal users.",
+calc_label:"Earnings Calculator",calc_title_1:"Estimate your",calc_title_2:"daily earnings",calc_desc:"See how much you could earn based on your uptime.",
+calc_slider1:"Hours per day online",calc_slider2:"Number of devices",calc_per:"estimated per day",
+testi_label:"Testimonials",testi_title_1:"Loved by",testi_title_2:"millions",testi_desc:"Real users, real earnings, real results.",
+testi_t1:'"I was skeptical at first, but Grass has been earning me passive income for 6 months now. It literally runs in the background and I forget it\'s there until I see my rewards."',
+testi_r1:"Beta Tester",
+testi_t2:"\"Zero impact on my browsing. I run it on 4 devices at home and the rewards add up nicely. Referral program is the cherry on top.\"",
+testi_r2:"Power User",
+testi_t3:"\"Finally a crypto project that actually delivers value. Grass is building real infrastructure and paying users fairly for their contribution.\"",
+testi_r3:"DeFi Enthusiast",
+cta_label:"Ready?",cta_h2_1:"Start earning",cta_h2_2:"passive income",cta_h2_3:"right now",cta_p:"Join 30M+ users. Free to start. No hidden fees.",cta_btn:"Join Grass Free",
+foot_signup:"Sign Up",foot_official:"Official Site",foot_privacy:"Privacy",foot_terms:"Terms",foot_rights:"All rights reserved."
+},
+ru:{
+preloader:"Загрузка",
+nav_how:"Как работает",nav_features:"Возможности",nav_earn:"Доход",nav_reviews:"Отзывы",nav_cta:"Начать",
+fc_bandwidth:"Трафик",fc_earned:"Заработано сегодня",fc_network:"Сеть",fc_growth:"Рост",
+hero_badge:"В сети Mainnet",hero_h1_1:"Получайте пассивный",hero_h1_2:"доход",hero_h1_3:"от",hero_h1_4:"своего трафика",
+hero_p:"Превратите неиспользуемый интернет-трафик в реальный доход. Grass децентрализует сбор веб-данных и платит вам за использование вашего неактивного соединения.",
+hero_btn_start:"Начать бесплатно",hero_btn_learn:"Узнать больше",
+stat_users:"Активных пользователей",stat_gb:"ГБ собрано",stat_countries:"Стран",stat_payout:"Мин. выплата",
+how_label:"Как это работает",how_title_1:"Три шага чтобы",how_title_2:"начать зарабатывать",how_desc:"Технические знания не нужны. Начните зарабатывать за 2 минуты.",
+how_h1:"Создайте аккаунт",how_p1:"Зарегистрируйтесь бесплатно за секунды. Без карты, без депозитов. Только email и надёжный пароль.",
+how_h2:"Установите расширение",how_p2:"Добавьте расширение для браузера или десктопное приложение. Оно работает тихо на фоне, не замедляя соединение.",
+how_h3:"Получайте награды",how_p3:"Неиспользуемый трафик безопасно распределяется. Вы автоматически зарабатываете очки Grass, обмениваемые на реальные награды.",
+feat_label:"Возможности",feat_title_1:"Почему Grass — это",feat_title_2:"будущее заработка",feat_desc:"Масштабируемость, безопасность и простота.",
+feat_h1:"Банковская безопасность",feat_p1:"Нулевой доступ к вашим данным. Сквозное шифрование всех передач. Ваша конфиденциальность — приоритет.",
+feat_h2:"Нулевое влияние на производительность",feat_p2:"Работает только на неактивном трафике. Без замедлений, без ограничений.您的体验完全不变.",
+feat_h3:"Глобальная сеть",feat_p3:"Присоединяйтесь к 30M+ пользователям в 190+ странах. Чем больше пользователей, тем сильнее сеть и выше награды.",
+feat_h4:"Реальный доход",feat_p4:"Зарабатывайте очки Grass, конвертируемые в токены. Ежедневные награды, реферальные бонусы и множители.",
+calc_label:"Калькулятор дохода",calc_title_1:"Рассчитайте",calc_title_2:"свой ежедневный доход",calc_desc:"Узнайте, сколько вы можете заработать, основываясь на времени работы.",
+calc_slider1:"Часов в день онлайн",calc_slider2:"Количество устройств",calc_per:"ориентировочно в день",
+testi_label:"Отзывы",testi_title_1:"Нравится",testi_title_2:"миллионам",testi_desc:"Реальные пользователи, реальный доход, реальные результаты.",
+testi_t1:"\"Сначала я сомневался, но Grass приносит мне пассивный доход уже 6 месяцев. Он работает на фоне, и я забываю о нём, пока не увижу награды.\"",
+testi_r1:"Бета-тестер",
+testi_t2:"\"Нулевое влияние на браузер. Запускаю на 4 устройствах дома, и награды растут. Реферальная программа — вишенка на торте.\"",
+testi_r2:"Активный пользователь",
+testi_t3:"\"Наконец-то крипто-проект, который действительно создаёт ценность. Grass строит инфраструктуру и честно платит пользователям.\"",
+testi_r3:"DeFi Энтузиаст",
+cta_label:"Готовы?",cta_h2_1:"Начните зарабатывать",cta_h2_2:"пассивный доход",cta_h2_3:"прямо сейчас",cta_p:"Присоединяйтесь к 30M+ пользователей. Бесплатно. Без скрытых платежей.",cta_btn:"Присоединиться бесплатно",
+foot_signup:"Регистрация",foot_official:"Официальный сайт",foot_privacy:"Конфиденциальность",foot_terms:"Условия",foot_rights:"Все права защищены."
+},
+ar:{
+preloader:"جارٍ التهيئة",
+nav_how:"كيف يعمل",nav_features:"المميزات",nav_earn:"الأرباح",nav_reviews:"التقييمات",nav_cta:"ابدأ الآن",
+fc_bandwidth:"العرض النطاق",fc_earned:"تم كسبه اليوم",fc_network:"الشبكة",fc_growth:"النمو",
+hero_badge:"مباشر على Mainnet",hero_h1_1:"احصل على دخل",hero_h1_2:"سلبي",hero_h1_3:"من",hero_h1_4:"عرض نطاقك",
+hero_p:"حول عرض نطاق الإنترنت غير المستخدم إلى أرباح حقيقية. Grass ي decentralized جمع بيانات الويب ويدفع لك مقابل المساهمة باتصالك الخامل.",
+hero_btn_start:"ابدأ الكسب مجاناً",hero_btn_learn:"اعرف المزيد",
+stat_users:"مستخدم نشط",stat_gb:"جيجابايت تم جمعها",stat_countries:"دولة",stat_payout:"الحد الأدنى للدفع",
+how_label:"كيف يعمل",how_title_1:"ثلاث خطوات للبدء",how_title_2:"بالكسب اليوم",how_desc:"لا تحتاج معرفة تقنية. ابدأ بالكسب في أقل من دقيقتين.",
+how_h1:"أنشئ حساباً",how_p1:"سجل مجاناً في ثوانٍ. بدون بطاقة ائتمان، بدون إيداعات. فقط بريدك الإلكتروني وكلمة مرور آمنة.",
+how_h2:"تثبيت الإضافة",how_p2:"أضف إضافة متصفح Grass أو التطبيق المكتبي. يعمل بهدوء في الخلفية دون إبطاء اتصالك.",
+how_h3:"احصل على مكافآت",how_p3:"يتم مشاركة عرض نطاقك غير المستخدم بأمان. تكسب نقاط Grass تلقائياً، يمكن صرفها لمكافآت حقيقية.",
+feat_label:"المميزات",feat_title_1:"لماذا Grass هو",feat_title_2:"مستقبل الكسب",feat_desc:"مصمم للحجم والأمان والبساطة.",
+feat_h1:"أمان بنكي المستوى",feat_p1:"صفر وصول لبيانات التصفح. تشفير شامل لجميع نقل البيانات. خصوصيتك غير قابلة للتفاوض.",
+feat_h2:"صفر تأثير على الأداء",feat_p2:"يعمل فقط على العرض النطاق الخامل. بدون تباطؤ، بدون خنق. تجربة التصفح تبقى كما هي.",
+feat_h3:"شبكة عالمية",feat_p3:"انضم لأكثر من 30 مليون مستخدم في 190+ دولة. كلما زاد المستخدمون، قويت الشبكة، وارتفعت المكافآت.",
+feat_h4:"أرباح حقيقية",feat_p4:"اكسب نقاط Grass التي تتحول لرموز. مكافآت يومية، مكافآت إحالة، ومضاعفات للمستخدمين المخلصين.",
+calc_label:"حاسبة الأرباح",calc_title_1:"قدّر",calc_title_2:"أرباحك اليومية",calc_desc:"اكتشف كم يمكنك الكسب بناءً على وقت التشغيل.",
+calc_slider1:"ساعات الأونلاين يومياً",calc_slider2:"عدد الأجهزة",calc_per:"تقدير يومياً",
+testi_label:"التقييمات",testi_title_1:"محبوب من",testi_title_2:"الملايين",testi_desc:"مستخدمون حقيقيون، أرباح حقيقية، نتائج حقيقية.",
+testi_t1:"\"كنت متشككاً في البداية، لكن Grass يحقق لي دخلاً سلبياً منذ 6 أشهر. يعمل في الخلفية وأنسى وجوده حتى أرى مكافآتي.\"",
+testi_r1:"مختبر بيتا",
+testi_t2:"\"صفر تأثير على تصفحي. أشغله على 4 أجهزة في المنزل والمكافآت تتراكم بشكل جميل. برنامج الإحالة هو الإضافة المميزة.\"",
+testi_r2:"مستخدم نشط",
+testi_t3:"\"أخيراً مشروع كريبتو يوفر قيمة حقيقية. Grass يبني بنية تحتية ويُدفع للمستخدمين بعدل.\"",
+testi_r3:"هاوي DeFi",
+cta_label:"مستعد؟",cta_h2_1:"ابدأ بالكسب",cta_h2_2:"الدخل السلبي",cta_h2_3:"الآن",cta_p:"انضم لأكثر من 30 مليون مستخدم. مجاناً. بدون رسوم خفية.",cta_btn:"انضم مجاناً",
+foot_signup:"التسجيل",foot_official:"الموقع الرسمي",foot_privacy:"الخصوصية",foot_terms:"الشروط",foot_rights:"جميع الحقوق محفوظة."
+},
+ka:{
+preloader:"ჩატვირთვა",
+nav_how:"როგორ მუშაობს",nav_features:"შესაძლებლობები",nav_earn:"შემოსავალი",nav_reviews:"მიმოხილვები",nav_cta:"დაიწყე",
+fc_bandwidth:"სიჩქარე",fc_earned:"დღეს ნაშოვნი",fc_network:"ქსელი",fc_growth:"ზრდა",
+hero_badge:"Mainnet-ზე ცოცხალი",hero_h1_1:"მიიღეთ პასიური",hero_h1_2:"შემოსავალი",hero_h1_3:"თქვენი",hero_h1_4:"სიჩქარიდან",
+hero_p:"გარდაქმენით თქვენი გამოუყენებელი ინტერნეტ სიჩქარე რეალურ შემოსავლად. Grass აცენტრალიზებს ვებ მონაცემთა შეგროვებას და გიხდით თქვენი უმოქმედო კავშირისთვის.",
+hero_btn_start:"დაიწყე უფასოდ",hero_btn_learn:"გაიგე მეტი",
+stat_users:"აქტიური მომხმარებელი",stat_gb:"შეგროვებული გბ",stat_countries:"ქვეყანა",stat_payout:"მინ. გადახდა",
+how_label:"როგორ მუშაობს",how_title_1:"სამი ნაბიჯი რომ",how_title_2:"დაიწყოთ შემოსავალი",how_desc:"ტექნიკური ცოდნა არ არის საჭირო. დაიწყეთ 2 წუთში.",
+how_h1:"შექმენით ანგარიში",how_p1:"დარეგისტრირდით უფასოდ წამებში. საკრედიტო ბარათის გარეშე, დეპოზიტის გარეშე. მხოლოდ თქვენი ელ-ფოსტა და უსაფრთხო პაროლი.",
+how_h2:"დააინსტალირეთ გაფართოება",how_p2:"დაამატეთ Grass ბრაუზერის გაფართოება ან დესკტოპ აპი. ჩუმად მუშაობს ფონზე, კავშირის შენელების გარეშე.",
+how_h3:"მიიღეთ ჯილდოები",how_p3:"თქვენი გამოუყენებელი სიჩქარე უსაფრთხოდ ნაწილდება. ავტომატურად იღებთ Grass ქულებს, რეალურ ჯილდოებზე გასაცვლელად.",
+feat_label:"შესაძლებლობები",feat_title_1:"რატომ არის Grass",feat_title_2:"შემოსავლის მომავალი",feat_desc:"მასშტაბირებადი, უსაფრთხო და მარტივი.",
+feat_h1:"ბანკის დონის უსაფრთხოება",feat_p1:"ნულოვანი წვდომა თქვენს მონაცემებზე. დაშიფვრა ყველა გადაცემაზე. თქვენი კონფიდენციალურობა განუყოფელია.",
+feat_h2:"ნულოვანი გავლენა წარმადობაზე",feat_p2:"მუშაობს მხოლოდ უმოქმედო სიჩქარეზე. დაყოვნებების გარეშე, შეზღუდვების გარეშე. თქვენი გამოცდილება უცვლელია.",
+feat_h3:"გლობალური ქსელი",feat_p3:"შეუერთდით 30M+ მომხმარებელს 190+ ქვეყანაში. მეტი მომხმარებელი = ძლიერი ქსელი = მაღალი ჯილდოები.",
+feat_h4:"რეალური შემოსავალი",feat_p4:"მიიღეთ Grass ქულები, ტოკენებზე გასაცვლელად. ყოველდღიური ჯილდოები, რეფერალური ბონუსები და მულტიპლიკატორები.",
+calc_label:"შემოსავლის კალკულატორი",calc_title_1:"შეაფასეთ",calc_title_2:"ყოველდღიური შემოსავალი",calc_desc:"ნახეთ რამდენი შეგიძლიათ იშოვოთ ონლაინ დროის მიხედვით.",
+calc_slider1:"საათები დღეში ონლაინ",calc_slider2:"მოწყობილობების რაოდენობა",calc_per:"დაახლოებით დღეში",
+testi_label:"მიმოხილვები",testi_title_1:"უყვართ",testi_title_2:"მილიონობით",testi_desc:"რეალური მომხმარებლები, რეალური შემოსავალი, რეალური შედეგები.",
+testi_t1:"\"პირველ რიგში ეჭვი მქონდა, მაგრამ Grass 6 თვეა პასიურ შემოსავალს მინიღებს. ფონზე მუშაობს და ვივიწყებ არსებობას სანამ ჯილდოებს ვნახავ.\"",
+testi_r1:"ბეტა ტესტერი",
+testi_t2:"\"ნულოვანი გავლენა ბრაუზერზე. სახლში 4 მოწყობილობაზე ვუშვებ და ჯილდოები ლამაზად იზრდება. რეფერალური პროგრამა ტორტის ალუბლია.\"",
+testi_r2:"აქტიური მომხმარებელი",
+testi_t3:"\"ბოლოს და ბოლოს კრიპტო პროექტი, რომელი ნამდვილ ღირებულებას ქმნის. Grass ინფრასტრუქტურას აშენებს და სამართლიანად უხდის მომხმარებლებს.\"",
+testi_r3:"DeFi ენთუზიასტი",
+cta_label:"მზად ხარ?",cta_h2_1:"დაიწყეთ შემოსავალი",cta_h2_2:"პასიური შემოსავალი",cta_h2_3:"ახლავე",cta_p:"შეუერთდით 30M+ მომხმარებელს. უფასოდ. დამატებითი საფასურის გარეშე.",cta_btn:"შეუერთდით უფასოდ",
+foot_signup:"რეგისტრაცია",foot_official:"ოფიციალური საიტი",foot_privacy:"კონფიდენციალურობა",foot_terms:"პირობები",foot_rights:"ყველა უფლება დაცულია."
+}
+};
+
+let currentLang='en';
+
+function setLang(lang){
+currentLang=lang;
+const t=translations[lang];
+document.querySelectorAll('[data-i18n]').forEach(el=>{
+const key=el.getAttribute('data-i18n');
+if(t[key])el.textContent=t[key];
+});
+// Update flag
+const flags={en:'EN',ru:'RU',ar:'AR',ka:'KA'};
+document.getElementById('currentFlag').textContent=flags[lang];
+// RTL
+document.body.dir=lang==='ar'?'rtl':'ltr';
+// Update active
+document.querySelectorAll('.lang-option').forEach(o=>{
+o.classList.toggle('active',o.dataset.lang===lang);
+});
+// Save
+localStorage.setItem('grass_lang',lang);
+}
+
+// === LANG SWITCHER ===
+const langSwitcher=document.getElementById('langSwitcher');
+const langBtn=document.getElementById('langBtn');
+langBtn.addEventListener('click',e=>{
+e.stopPropagation();
+langSwitcher.classList.toggle('open');
+});
+document.addEventListener('click',()=>langSwitcher.classList.remove('open'));
+document.querySelectorAll('.lang-option').forEach(opt=>{
+opt.addEventListener('click',()=>setLang(opt.dataset.lang));
+});
+
+// Load saved lang
+const savedLang=localStorage.getItem('grass_lang');
+if(savedLang&&translations[savedLang])setLang(savedLang);
+
+// ==================== MUSIC PLAYER ====================
+const music=document.getElementById('bgMusic');
+const musicToggle=document.getElementById('musicToggle');
+const musicProgress=document.getElementById('musicProgress');
+const musicPlayer=document.getElementById('musicPlayer');
+let musicPlaying=false;
+
+musicToggle.addEventListener('click',()=>{
+if(musicPlaying){
+music.pause();
+musicToggle.classList.remove('playing');
+musicPlaying=false;
+}else{
+music.play().then(()=>{
+musicToggle.classList.add('playing');
+musicPlaying=true;
+}).catch(()=>{
+// Audio file not found — create a simple tone as fallback
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+const osc=audioCtx.createOscillator();
+const gain=audioCtx.createGain();
+osc.type='sine';
+osc.frequency.setValueAtTime(440,audioCtx.currentTime);
+gain.gain.setValueAtTime(0.05,audioCtx.currentTime);
+osc.connect(gain);
+gain.connect(audioCtx.destination);
+osc.start();
+setTimeout(()=>{osc.stop();musicPlaying=false;musicToggle.classList.remove('playing')},3000);
+});
+}
+});
+
+// Show music info on hover
+musicPlayer.addEventListener('mouseenter',()=>musicPlayer.classList.add('show-info'));
+musicPlayer.addEventListener('mouseleave',()=>musicPlayer.classList.remove('show-info'));
+
+// Progress bar
+music.addEventListener('timeupdate',()=>{
+if(music.duration){
+const pct=(music.currentTime/music.duration)*100;
+musicProgress.style.width=pct+'%';
+}
+});
+music.addEventListener('ended',()=>{musicToggle.classList.remove('playing');musicPlaying=false});
+
+// ==================== PRELOADER ====================
+window.addEventListener('load',()=>{
+setTimeout(()=>document.getElementById('preloader').classList.add('hide'),1200)
+})
+
+// ==================== GLOW ORB ====================
+const orb=document.getElementById('glowOrb')
+document.addEventListener('mousemove',e=>{
+orb.style.transform=`translate(${e.clientX-200}px,${e.clientY-200}px)`
+})
+
+// ==================== NAV SCROLL ====================
+const nav=document.getElementById('navbar')
+window.addEventListener('scroll',()=>{
+nav.classList.toggle('scrolled',window.scrollY>50)
+})
+
+// ==================== HERO PARTICLE CANVAS ====================
+const canvas=document.getElementById('heroCanvas')
+const ctx=canvas.getContext('2d')
+let particles=[]
+let w,h
+function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight}
+resize()
+window.addEventListener('resize',resize)
+
+class Particle{
+constructor(){this.reset()}
+reset(){
+this.x=Math.random()*w
+this.y=Math.random()*h
+this.vx=(Math.random()-.5)*.3
+this.vy=(Math.random()-.5)*.3
+this.r=Math.random()*2+.5
+this.alpha=Math.random()*.5+.1
+}
+update(){
+this.x+=this.vx
+this.y+=this.vy
+if(this.x<0||this.x>w||this.y<0||this.y>this.h)this.reset()
+}
+draw(){
+ctx.beginPath()
+ctx.arc(this.x,this.y,this.r,0,Math.PI*2)
+ctx.fillStyle=`rgba(0,255,136,${this.alpha})`
+ctx.fill()
+}
+}
+for(let i=0;i<120;i++)particles.push(new Particle())
+
+function connectParticles(){
+for(let i=0;i<particles.length;i++){
+for(let j=i+1;j<particles.length;j++){
+const dx=particles[i].x-particles[j].x
+const dy=particles[i].y-particles[j].y
+const dist=Math.sqrt(dx*dx+dy*dy)
+if(dist<150){
+ctx.beginPath()
+ctx.moveTo(particles[i].x,particles[i].y)
+ctx.lineTo(particles[j].x,particles[j].y)
+ctx.strokeStyle=`rgba(0,255,136,${.06*(1-dist/150)})`
+ctx.lineWidth=.5
+ctx.stroke()
+}
+}
+}
+}
+
+function animate(){
+ctx.clearRect(0,0,w,h)
+particles.forEach(p=>{p.update();p.draw()})
+connectParticles()
+requestAnimationFrame(animate)
+}
+animate()
+
+// ==================== SCROLL REVEAL ====================
+const reveals=document.querySelectorAll('.reveal')
+const revealObs=new IntersectionObserver((entries)=>{
+entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')})
+},{threshold:.15})
+reveals.forEach(r=>revealObs.observe(r))
+
+// ==================== COUNTER ANIMATION ====================
+const counters=document.querySelectorAll('.num[data-target]')
+const counterObs=new IntersectionObserver((entries)=>{
+entries.forEach(e=>{
+if(e.isIntersecting&&!e.target.dataset.done){
+e.target.dataset.done='1'
+const target=+e.target.dataset.target
+const prefix=e.target.dataset.prefix||''
+const suffix=e.target.dataset.suffix||''
+const isDecimal=e.target.dataset.decimal==='true'
+let current=0
+const step=target/60
+const timer=setInterval(()=>{
+current+=step
+if(current>=target){current=target;clearInterval(timer)}
+e.target.textContent=prefix+(isDecimal?current.toFixed(2):Math.floor(current))+suffix
+},25)
+}
+})
+},{threshold:.5})
+counters.forEach(c=>counterObs.observe(c))
+
+// ==================== CALCULATOR ====================
+const slider=document.getElementById('calcSlider')
+const slider2=document.getElementById('calcSlider2')
+const calcAmount=document.getElementById('calcAmount')
+function updateCalc(){
+const hours=+slider.value
+const devices=+slider2.value
+const rate=.004
+const earning=(hours*devices*rate).toFixed(2)
+calcAmount.textContent='$'+earning
+}
+slider.addEventListener('input',updateCalc)
+slider2.addEventListener('input',updateCalc)
+updateCalc()
+
+// ==================== TILT EFFECT ====================
+document.querySelectorAll('.how-card,.feature-card').forEach(card=>{
+card.addEventListener('mousemove',e=>{
+const rect=card.getBoundingClientRect()
+const x=(e.clientX-rect.left)/rect.width-.5
+const y=(e.clientY-rect.top)/rect.height-.5
+card.style.transform=`translateY(-8px) rotateX(${-y*10}deg) rotateY(${x*10}deg)`
+})
+card.addEventListener('mouseleave',()=>{
+card.style.transform='translateY(0) rotateX(0) rotateY(0)'
+})
+})
+</script>
+</body>
+</html>
